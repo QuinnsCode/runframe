@@ -9,6 +9,10 @@ import { getWindowVar } from "lib/utils/get-registry-ky"
 import { useCreateOrderQuote } from "lib/hooks/use-create-order-quote"
 import { useOrderQuotePolling } from "lib/hooks/use-order-quote-polling"
 
+// The quote type comes from @tscircuit/fake-snippets, whose prebuilt types are
+// inferred with zod 3; name the shipping option shape the reducers rely on.
+type ShippingOption = { carrier: string; cost: number }
+
 interface InitialOrderScreenProps {
   onCancel: () => void
   packageReleaseId: string
@@ -67,7 +71,8 @@ export const InitialOrderScreen = ({
       orderQuote.shipping_options.length > 0
     ) {
       const lowest = orderQuote.shipping_options.reduce(
-        (min, curr) => (curr.cost < min.cost ? curr : min),
+        (min: ShippingOption, curr: ShippingOption) =>
+          curr.cost < min.cost ? curr : min,
         orderQuote.shipping_options[0],
       )
       setSelectedShippingCarrier(lowest?.carrier || null)
@@ -80,7 +85,8 @@ export const InitialOrderScreen = ({
       Array.isArray(orderQuote.shipping_options) &&
       orderQuote.shipping_options.length > 0
       ? orderQuote.shipping_options.reduce(
-          (min, curr) => (curr.cost < min.cost ? curr : min),
+          (min: ShippingOption, curr: ShippingOption) =>
+            curr.cost < min.cost ? curr : min,
           orderQuote.shipping_options[0],
         ).cost
       : 0
